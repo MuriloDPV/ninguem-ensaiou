@@ -2,8 +2,7 @@
 
 Um poema sobre a vida e um site para ele, feitos inteiros por IA.
 
-(https://murilodpv.github.io/ninguem-ensaiou/)
-
+[Abrir o site](https://murilodpv.github.io/ninguem-ensaiou/)
 ## Como foi feito
 
 - Primeira tarefa criativa executada pelo FOX Studio, uma plataforma de orquestração de IA em desenvolvimento, construída sobre o Claude Code.
