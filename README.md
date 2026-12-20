@@ -2,7 +2,7 @@
 
 Um poema sobre a vida e um site para ele, feitos inteiros por IA.
 
-O link do site está no topo desta página, em "About".
+(https://murilodpv.github.io/ninguem-ensaiou/)
 
 ## Como foi feito
 
