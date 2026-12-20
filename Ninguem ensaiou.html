@@ -1,0 +1,1033 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ninguém ensaiou</title>
+    <meta
+      name="description"
+      content="Ninguém ensaiou: um poema sobre estar vivo, escrito por uma inteligência artificial."
+    />
+    <!--
+Direção escolhida: A, a chaleira.
+Por quê: o poema abre e fecha na chaleira (apita, depois para), então a água que esquenta e esfria já é o seu arco.
+A temperatura sobe até o coração que bate (estrofe 6) e esfria com o café; as outras duas direções nasceram de uma estrofe só.
+Página única: um poema não se divide em abas.
+
+Momento: a cozinha numa terça-feira qualquer, a água chegando a ferver e depois esfriando.
+Clima: vapor sobre papel com grão, vivo na página toda; engrossa e sobe mais rápido com a temperatura, e rareia quando o café esfria.
+Instrumento: a rolagem (roda, dedo ou teclado) vira a temperatura da água, de 20 a 100 graus e de volta até uns 55, num termômetro na borda (vertical no computador, horizontal no celular).
+Espetáculo: a estrofe do coração, presa na tela (position: sticky); a rolagem faz a água borbulhar, o apito sair do bico e os versos aparecerem um a um, sobrepostos.
+Assinatura: o título se condensando do vapor, letra por letra.
+Paleta: papel (fundo), tinta (texto), vapor (nuvens e jatos, só matéria), brasa (termômetro, número, botão).
+Fontes: Iowan Old Style, Palatino Linotype, Book Antiqua, Palatino, Georgia, serif (do sistema).
+-->
+    <style>
+      :root {
+        --papel: #efe6d2; /* fundo */
+        --tinta: #2b2521; /* texto e traço */
+        --vapor: #7b8d93; /* nuvens e jatos de vapor, só matéria */
+        --brasa: #8a3a24; /* termômetro, número, botão */
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--papel);
+        color: var(--tinta);
+      }
+      body {
+        font-family:
+          "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+        font-size: 1.125rem;
+        line-height: 1.5;
+        overflow-x: clip;
+      }
+
+      /* camadas de fundo: só existem com JavaScript, exceto o grão */
+      #v {
+        display: none;
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .js #v {
+        display: block;
+      }
+      .grao {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        opacity: 0.25;
+        mix-blend-mode: multiply;
+        pointer-events: none;
+      }
+      .abertura,
+      main,
+      .rodape {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* o termômetro: vertical na borda esquerda */
+      .termo,
+      .grau {
+        display: none;
+      }
+      .js .termo,
+      .js .grau {
+        display: block;
+      }
+      .termo {
+        position: fixed;
+        z-index: 2;
+        left: 3vw;
+        top: 22vh;
+        bottom: 12vh;
+        width: 2px;
+        background: rgba(43, 37, 33, 0.25);
+        pointer-events: none;
+      }
+      .termo i {
+        --s: 0;
+        position: absolute;
+        inset: 0;
+        background: var(--brasa);
+        transform-origin: bottom;
+        transform: scaleY(var(--s));
+      }
+      .grau {
+        position: fixed;
+        z-index: 2;
+        left: 2vw;
+        bottom: 6vh;
+        font-size: 1rem;
+        letter-spacing: 0.04em;
+        color: var(--brasa);
+        pointer-events: none;
+      }
+
+      /* abertura: o título e uma ação */
+      .abertura {
+        min-height: 100vh;
+        min-height: 100svh;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding-bottom: 12vh;
+      }
+      #titulo {
+        margin: 0;
+        padding: 11vh 6vw 0;
+        font-weight: 400;
+        font-size: clamp(3.6rem, 19vw, 17rem);
+        line-height: 0.88;
+        letter-spacing: -0.045em;
+      }
+      .pal {
+        display: block;
+      }
+      .p2 {
+        padding-left: 16vw;
+      }
+      .l {
+        display: inline-block;
+      }
+      .js .l {
+        opacity: 0;
+        filter: blur(14px);
+        transform: translateY(0.22em);
+        animation: cond 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+        animation-delay: calc(var(--i) * 45ms);
+      }
+      @keyframes cond {
+        to {
+          opacity: 1;
+          filter: blur(0);
+          transform: none;
+        }
+      }
+
+      /* botão: o nível da água sobe dentro dele */
+      .botao {
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        display: inline-flex;
+        align-items: center;
+        align-self: flex-start;
+        min-height: 56px;
+        min-width: 44px;
+        margin-left: 6vw;
+        padding: 0 2rem;
+        font: inherit;
+        font-size: 1.2rem;
+        letter-spacing: 0.03em;
+        color: var(--tinta);
+        text-decoration: none;
+        border: 2px solid var(--tinta);
+        border-radius: 0;
+        transition:
+          color 0.35s ease,
+          transform 0.15s ease;
+      }
+      .botao::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--brasa);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .botao:focus-visible {
+        color: var(--papel);
+        outline: 3px solid var(--brasa);
+        outline-offset: 5px;
+      }
+      .botao:focus-visible::before {
+        transform: scaleY(1);
+      }
+      .botao:active {
+        color: var(--papel);
+        transform: translateY(2px);
+      }
+      .botao:active::before {
+        transform: scaleY(1);
+      }
+      @media (hover: hover) {
+        .botao:hover {
+          color: var(--papel);
+        }
+        .botao:hover::before {
+          transform: scaleY(1);
+        }
+      }
+
+      /* estrofes: cada trecho tem o seu esqueleto */
+      .e {
+        margin: 0 8vw;
+        padding-block: clamp(4.5rem, 15vh, 9rem);
+      }
+      .v {
+        display: block;
+      }
+      .js .e .v {
+        opacity: 0;
+        filter: blur(10px);
+        transform: translateY(0.4em);
+        transition:
+          opacity 0.9s ease,
+          filter 0.9s ease,
+          transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+        transition-delay: calc(var(--j, 0) * 140ms);
+      }
+      .js .e.em .v {
+        opacity: 1;
+        filter: none;
+        transform: none;
+      }
+
+      /* 1: versos em degraus, escala grande */
+      .e1 {
+        font-size: clamp(1.7rem, 4.4vw, 4rem);
+        line-height: 1.2;
+        letter-spacing: -0.01em;
+      }
+      .e1 .v:nth-child(2) {
+        padding-left: 1.2em;
+      }
+      .e1 .v:nth-child(3) {
+        padding-left: 2.4em;
+      }
+      .e1 .v:nth-child(4) {
+        padding-left: 0.6em;
+      }
+
+      /* 2: dois pares, um à direita e outro à esquerda */
+      .e2 {
+        font-size: clamp(1.4rem, 2.6vw, 2.4rem);
+        line-height: 1.35;
+      }
+      .e2 .v:nth-child(-n + 2) {
+        max-width: 24em;
+        margin-left: auto;
+        text-align: right;
+      }
+      .e2 .v:nth-child(3) {
+        max-width: 24em;
+        margin-top: 1.6em;
+      }
+      .e2 .v:nth-child(4) {
+        max-width: 24em;
+      }
+
+      /* 3: o primeiro verso gigante, o resto em coluna estreita */
+      .e3 {
+        font-size: clamp(1.15rem, 1.7vw, 1.5rem);
+        line-height: 1.5;
+      }
+      .e3 .v:first-child {
+        font-size: clamp(2.6rem, 9vw, 8.5rem);
+        line-height: 0.95;
+        letter-spacing: -0.03em;
+        margin-bottom: 0.7em;
+      }
+      .e3 .v:nth-child(n + 2) {
+        max-width: 24rem;
+        margin-left: auto;
+      }
+
+      /* 4: escada com a régua da brasa */
+      .e4 {
+        font-size: clamp(1.4rem, 2.8vw, 2.6rem);
+        line-height: 1.3;
+      }
+      .e4 .v {
+        padding: 0.25em 0 0.25em 0.9em;
+        border-left: 2px solid var(--brasa);
+      }
+      .e4 .v:nth-child(2) {
+        margin-left: 4vw;
+      }
+      .e4 .v:nth-child(3) {
+        margin-left: 8vw;
+      }
+      .e4 .v:nth-child(4) {
+        margin-left: 12vw;
+      }
+
+      /* 5: centrado, o primeiro verso grande */
+      .e5 {
+        text-align: center;
+        font-size: clamp(1.8rem, 5.2vw, 4.8rem);
+        line-height: 1.15;
+      }
+      .e5 .v:nth-child(n + 2) {
+        font-size: 0.55em;
+        line-height: 1.4;
+        margin-top: 0.35em;
+      }
+      .e5 .v:nth-child(2) {
+        margin-top: 1.2em;
+      }
+
+      /* 6: o espetáculo, preso na tela enquanto a rolagem fala */
+      .ferve {
+        position: relative;
+        z-index: 1;
+      }
+      .js .ferve {
+        height: 320vh;
+      }
+      .cena {
+        position: sticky;
+        top: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: 4vw;
+        padding: 0 8vw;
+      }
+      .js .cena {
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+      }
+      .chaleira {
+        justify-self: center;
+        width: min(100%, 34rem);
+        max-height: 62vh;
+        height: auto;
+        color: var(--tinta);
+        overflow: visible;
+      }
+      .chaleira .tr {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .chaleira .agua {
+        fill: var(--vapor);
+        opacity: 0.35;
+      }
+      .chaleira .bolha {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+      }
+      .chaleira .jato {
+        fill: none;
+        stroke: var(--vapor);
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 0;
+      }
+      .e6 {
+        margin: 0;
+        font-size: clamp(1.5rem, 3.1vw, 2.9rem);
+        line-height: 1.3;
+      }
+      .e6 .v {
+        margin-bottom: 0.5em;
+      }
+
+      /* 7: coluna larga, o último verso atravessa a rua com a rolagem */
+      .e7 {
+        width: min(100% - 16vw, 52rem);
+        font-size: clamp(1.3rem, 2.3vw, 2.1rem);
+        line-height: 1.4;
+      }
+      .e7 .v:nth-child(4) {
+        margin-top: 1.4em;
+        font-size: 1.3em;
+        line-height: 1.2;
+      }
+      #atravessa {
+        display: inline-block;
+        max-width: 100%;
+      }
+
+      /* 8: à direita, sob um traço */
+      .e8 {
+        width: min(28rem, 84vw);
+        margin-left: auto;
+        text-align: right;
+        font-size: clamp(1.5rem, 3.2vw, 2.8rem);
+        line-height: 1.25;
+      }
+
+      /* 9: a marca da xícara */
+      .e9 {
+        position: relative;
+        font-size: clamp(1.5rem, 3vw, 2.6rem);
+        line-height: 1.3;
+      }
+      .e9 .v {
+        position: relative;
+        z-index: 1;
+        max-width: 18em;
+      }
+      .e9::before,
+      .e9::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .e9::before {
+        right: 4vw;
+        width: clamp(9rem, 22vw, 18rem);
+        height: clamp(9rem, 22vw, 18rem);
+        margin-top: calc(clamp(9rem, 22vw, 18rem) / -2);
+        border: 3px solid rgba(138, 58, 36, 0.3);
+      }
+      .e9::after {
+        right: calc(4vw + 1.2rem);
+        width: clamp(6.6rem, 17vw, 14rem);
+        height: clamp(6.6rem, 17vw, 14rem);
+        margin-top: calc(clamp(6.6rem, 17vw, 14rem) / -2);
+        border: 1px solid rgba(138, 58, 36, 0.2);
+      }
+
+      /* 10: o apito parou, os versos diminuem */
+      .e10 {
+        text-align: center;
+        line-height: 1.2;
+        padding-bottom: clamp(3rem, 8vh, 6rem);
+      }
+      .e10 .v:nth-child(1) {
+        font-size: clamp(2rem, 6vw, 5.4rem);
+        letter-spacing: -0.02em;
+      }
+      .e10 .v:nth-child(2) {
+        font-size: clamp(1.5rem, 4.4vw, 4rem);
+        margin-top: 0.3em;
+      }
+      .e10 .v:nth-child(3) {
+        font-size: clamp(1.15rem, 3vw, 2.6rem);
+        margin-top: 0.4em;
+      }
+
+      /* rodapé */
+      .rodape {
+        margin: 0 8vw;
+        padding: 3rem 0 6rem;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem 2rem;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid rgba(43, 37, 33, 0.3);
+      }
+      .rodape p {
+        margin: 0;
+        font-size: 1rem;
+      }
+      .refaz {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 44px;
+        color: var(--brasa);
+        font-size: 1.1rem;
+        text-decoration: none;
+      }
+      .refaz::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 6px;
+        height: 2px;
+        background: currentColor;
+        transform: scaleX(0.25);
+        transform-origin: left;
+        transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .refaz:focus-visible {
+        outline: 3px solid var(--brasa);
+        outline-offset: 4px;
+      }
+      .refaz:focus-visible::after,
+      .refaz:active::after {
+        transform: scaleX(1);
+      }
+      @media (hover: hover) {
+        .refaz:hover::after {
+          transform: scaleX(1);
+        }
+      }
+
+      /* celular: redesenhado, não empilhado */
+      @media (max-width: 700px) {
+        body {
+          font-size: 1.0625rem;
+        }
+        .p2 {
+          padding-left: 8vw;
+        }
+        .abertura {
+          padding-bottom: 16vh;
+        }
+        .botao {
+          min-height: 60px;
+          margin-left: 6vw;
+        }
+        .termo {
+          left: 0;
+          right: 0;
+          top: auto;
+          bottom: 0;
+          width: auto;
+          height: 6px;
+        }
+        .termo i {
+          transform-origin: left;
+          transform: scaleX(var(--s));
+        }
+        .grau {
+          left: auto;
+          right: 4vw;
+          bottom: 14px;
+          padding: 0.1em 0.45em;
+          background: var(--papel);
+          font-size: 0.95rem;
+        }
+        .e {
+          margin: 0 9vw;
+          padding-block: 4.5rem;
+        }
+        .e1 .v:nth-child(2) {
+          padding-left: 0.6em;
+        }
+        .e1 .v:nth-child(3) {
+          padding-left: 1.2em;
+        }
+        .e1 .v:nth-child(4) {
+          padding-left: 0.3em;
+        }
+        .e2 .v:nth-child(-n + 2),
+        .e3 .v:nth-child(n + 2) {
+          max-width: 100%;
+        }
+        .e4 .v:nth-child(2) {
+          margin-left: 2vw;
+        }
+        .e4 .v:nth-child(3) {
+          margin-left: 4vw;
+        }
+        .e4 .v:nth-child(4) {
+          margin-left: 6vw;
+        }
+        .cena {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto auto;
+          align-content: center;
+          gap: 1.5rem;
+          padding: 0 9vw;
+        }
+        .chaleira {
+          width: min(100%, 17rem);
+          max-height: 34vh;
+        }
+        .js .ferve {
+          height: 260vh;
+        }
+        .e6 {
+          font-size: 1.3rem;
+        }
+        .e7 {
+          width: min(100% - 18vw, 52rem);
+          margin-inline: 9vw;
+        }
+        .e8 {
+          width: min(100% - 18vw, 28rem);
+          margin-right: 9vw;
+        }
+        .e9 .v {
+          max-width: 100%;
+        }
+        .e9::before {
+          right: -6vw;
+          top: 85%;
+        }
+        .e9::after {
+          right: calc(-6vw + 0.8rem);
+          top: 85%;
+        }
+        .rodape {
+          margin: 0 9vw;
+          padding-bottom: 7rem;
+        }
+      }
+
+      /* movimento reduzido: a página fica completa e parada */
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .js .l,
+        .js .e .v {
+          animation: none;
+          opacity: 1;
+          filter: none;
+          transform: none;
+          transition: none;
+        }
+        .botao,
+        .botao::before,
+        .refaz::after {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="v" aria-hidden="true"></canvas>
+    <svg class="grao" aria-hidden="true" focusable="false">
+      <filter id="n">
+        <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch" />
+        <feColorMatrix type="saturate" values="0" />
+      </filter>
+      <rect width="100%" height="100%" filter="url(#n)" />
+    </svg>
+    <div class="termo" aria-hidden="true"><i id="fio"></i></div>
+    <div class="grau" id="grau" aria-hidden="true">20°</div>
+
+    <header class="abertura" id="topo">
+      <h1 id="titulo"><span class="pal">Ninguém</span> <span class="pal p2">ensaiou</span></h1>
+      <a class="botao" href="#poema">Ler o poema</a>
+    </header>
+
+    <main id="poema">
+      <p class="e e1">
+        <span class="v">A chaleira apita na cozinha</span>
+        <span class="v">e é uma terça-feira qualquer,</span>
+        <span class="v">a única que vai existir,</span>
+        <span class="v">e você só pensa se ainda tem pão.</span>
+      </p>
+
+      <p class="e e2">
+        <span class="v">Alguém, em algum quarto, agora,</span>
+        <span class="v">está aprendendo a andar de novo,</span>
+        <span class="v">e alguém assina o último papel</span>
+        <span class="v">com a caneta que falhava desde cedo.</span>
+      </p>
+
+      <p class="e e3">
+        <span class="v">O seu primeiro dia foi assim:</span>
+        <span class="v">você chegou no meio de uma conversa</span>
+        <span class="v">que já durava mil anos</span>
+        <span class="v">e ninguém parou para explicar o assunto.</span>
+      </p>
+
+      <p class="e e4">
+        <span class="v">Aprendeu o resto pelo tom de voz.</span>
+        <span class="v">Aprendeu o medo pelas mãos de quem segurava.</span>
+        <span class="v">Aprendeu o seu nome</span>
+        <span class="v">como se aprende a ser chamado de longe.</span>
+      </p>
+
+      <p class="e e5">
+        <span class="v">Mas veja, nada disso foi ensaiado.</span>
+        <span class="v">Nem a primeira dor de dente,</span>
+        <span class="v">nem o dia em que o pai ficou pequeno na porta,</span>
+        <span class="v">nem esta manhã, que parecia só uma manhã.</span>
+      </p>
+
+      <div class="ferve" id="ferve">
+        <div class="cena">
+          <svg class="chaleira" viewBox="0 0 320 300" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="corpo">
+                <path
+                  d="M70 120 Q70 90 150 90 Q230 90 230 120 L245 225 Q245 245 225 245 L75 245 Q55 245 55 225 Z"
+                />
+              </clipPath>
+            </defs>
+            <g clip-path="url(#corpo)">
+              <rect class="agua" x="40" y="150" width="220" height="110" />
+              <circle class="bolha" cx="80" cy="220" r="4" />
+              <circle class="bolha" cx="98" cy="190" r="3" />
+              <circle class="bolha" cx="115" cy="232" r="5" />
+              <circle class="bolha" cx="132" cy="205" r="3.5" />
+              <circle class="bolha" cx="150" cy="176" r="6" />
+              <circle class="bolha" cx="166" cy="226" r="4" />
+              <circle class="bolha" cx="182" cy="196" r="3" />
+              <circle class="bolha" cx="198" cy="168" r="5" />
+              <circle class="bolha" cx="212" cy="214" r="3.5" />
+              <circle class="bolha" cx="226" cy="236" r="4" />
+            </g>
+            <path
+              class="tr"
+              d="M70 120 Q70 90 150 90 Q230 90 230 120 L245 225 Q245 245 225 245 L75 245 Q55 245 55 225 Z"
+            />
+            <path class="tr" d="M72 118 C14 108 14 218 58 224" />
+            <path class="tr" d="M229 128 Q262 122 282 92" />
+            <path class="tr" d="M238 170 Q274 150 290 98" />
+            <path class="tr" d="M282 92 L290 98" />
+            <g id="tampa">
+              <path class="tr" d="M118 90 L182 90" />
+              <circle class="tr" cx="150" cy="80" r="7" />
+            </g>
+            <g id="jatos">
+              <path class="jato" pathLength="1" d="M286 88 C272 66 300 52 284 26" />
+              <path class="jato" pathLength="1" d="M292 90 C306 68 280 50 298 18" />
+              <path class="jato" pathLength="1" d="M280 92 C262 74 276 56 262 36" />
+            </g>
+          </svg>
+          <p class="e6">
+            <span class="v">O corpo vai levando as contas sozinho.</span>
+            <span class="v">O coração bate sem pedir licença,</span>
+            <span class="v">mais de cem mil vezes por dia,</span>
+            <span class="v">e nunca, nenhuma, você agradeceu.</span>
+          </p>
+        </div>
+      </div>
+
+      <p class="e e7">
+        <span class="v">Somos tantos, com a mesma pressa de almoço,</span>
+        <span class="v">com a mesma luz batendo torta no azulejo,</span>
+        <span class="v">cada um certo de que o filme é seu</span>
+        <span class="v"
+          ><span id="atravessa">e os outros, figurantes que atravessam a rua.</span></span
+        >
+      </p>
+
+      <p class="e e8">
+        <span class="v">Os figurantes, do outro lado da rua,</span>
+        <span class="v">pensam exatamente o mesmo de você.</span>
+      </p>
+
+      <p class="e e9">
+        <span class="v">O café esfria enquanto você lê isto.</span>
+        <span class="v">Esta é uma das contagens que não voltam.</span>
+      </p>
+
+      <p class="e e10">
+        <span class="v">A chaleira já parou de apitar.</span>
+        <span class="v">O pão, afinal, tem.</span>
+        <span class="v">Ainda é terça-feira.</span>
+      </p>
+    </main>
+
+    <footer class="rodape">
+      <p>Este poema foi escrito por uma inteligência artificial.</p>
+      <a class="refaz" href="#topo">Ler de novo</a>
+    </footer>
+
+    <script>
+      (function () {
+        var doc = document.documentElement;
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduce || !window.requestAnimationFrame) {
+          return;
+        }
+        doc.className += " js";
+
+        function cl(x) {
+          return x < 0 ? 0 : x > 1 ? 1 : x;
+        }
+        var a, b, i, k;
+
+        /* assinatura: o título se condensa do vapor, letra por letra */
+        var h = document.getElementById("titulo");
+        h.setAttribute("aria-label", "Ninguém ensaiou");
+        var pals = h.querySelectorAll(".pal");
+        var n = 0;
+        for (a = 0; a < pals.length; a++) {
+          var txt = pals[a].textContent;
+          pals[a].textContent = "";
+          for (b = 0; b < txt.length; b++) {
+            var s = document.createElement("span");
+            s.className = "l";
+            s.setAttribute("aria-hidden", "true");
+            s.style.setProperty("--i", n++);
+            s.textContent = txt.charAt(b);
+            pals[a].appendChild(s);
+          }
+        }
+
+        /* cada estrofe se condensa ao entrar na tela */
+        var es = document.querySelectorAll(".e");
+        for (a = 0; a < es.length; a++) {
+          var vs = es[a].querySelectorAll(".v");
+          for (b = 0; b < vs.length; b++) {
+            vs[b].style.setProperty("--j", b);
+          }
+        }
+        if ("IntersectionObserver" in window) {
+          var io = new IntersectionObserver(
+            function (lista) {
+              for (var q = 0; q < lista.length; q++) {
+                if (lista[q].isIntersecting) {
+                  lista[q].target.classList.add("em");
+                  io.unobserve(lista[q].target);
+                }
+              }
+            },
+            { rootMargin: "0px 0px -10% 0px", threshold: 0.01 },
+          );
+          for (a = 0; a < es.length; a++) {
+            io.observe(es[a]);
+          }
+        } else {
+          for (a = 0; a < es.length; a++) {
+            es[a].classList.add("em");
+          }
+        }
+
+        /* elementos que o laço de quadros mexe */
+        var c = document.getElementById("v");
+        var ctx = c.getContext("2d");
+        var fio = document.getElementById("fio");
+        var grau = document.getElementById("grau");
+        var ferve = document.getElementById("ferve");
+        var bolhas = ferve.querySelectorAll(".bolha");
+        var jatos = ferve.querySelectorAll(".jato");
+        var gjatos = document.getElementById("jatos");
+        var tampa = document.getElementById("tampa");
+        var versos6 = ferve.querySelectorAll(".v");
+        var atr = document.getElementById("atravessa");
+
+        var W = 0,
+          H = 0,
+          P = [],
+          alvo = 0,
+          sm = 0,
+          relogio = 0,
+          ultimo = 0,
+          rodando = false,
+          ok = true,
+          gAnt = -1,
+          y1 = 1,
+          y2 = 2,
+          amp = 0;
+
+        function tam() {
+          var d = Math.min(window.devicePixelRatio || 1, 2);
+          W = innerWidth;
+          H = innerHeight;
+          c.width = W * d;
+          c.height = H * d;
+          ctx.setTransform(d, 0, 0, d, 0, 0);
+          var quer = W < 700 ? 16 : 30;
+          while (P.length < quer) {
+            P.push(nova(true));
+          }
+          if (P.length > quer) {
+            P.length = quer;
+          }
+          amp = W * (W < 700 ? 0.05 : 0.12);
+        }
+        function nova(ini) {
+          var esc = W < 700 ? 0.6 : 1;
+          var bx = W * 0.84 + (Math.random() - 0.5) * W * 0.1;
+          return {
+            x: bx,
+            y: ini ? H * (0.4 + Math.random() * 0.6) : H + 40,
+            r: (34 + Math.random() * 80) * esc,
+            vy: 0.25 + Math.random() * 0.45,
+            ph: Math.random() * 6.28,
+            a: 0.05 + Math.random() * 0.06,
+            bx: bx,
+          };
+        }
+
+        /* instrumento: a rolagem vira a temperatura da água.
+           Sobe de 20 a 100 até o fim da estrofe do coração e esfria até uns 55 no fim. */
+        function medir() {
+          var b6 = ferve.getBoundingClientRect();
+          y1 = Math.max(1, scrollY + b6.bottom - innerHeight);
+          y2 = Math.max(y1 + 1, doc.scrollHeight - innerHeight);
+          ler();
+        }
+        function temp(sy) {
+          if (sy <= y1) {
+            return 20 + 80 * cl(sy / y1);
+          }
+          return 100 - 45 * cl((sy - y1) / (y2 - y1));
+        }
+        function ler() {
+          alvo = (temp(scrollY) - 20) / 80;
+          kick();
+        }
+
+        function espetaculo() {
+          var r = ferve.getBoundingClientRect();
+          var vh = innerHeight;
+          if (r.bottom < -vh || r.top > 2 * vh) {
+            return;
+          }
+          var span = r.height - vh;
+          var p = span > 0 ? cl(-r.top / span) : 0;
+          var i2;
+          for (i2 = 0; i2 < bolhas.length; i2++) {
+            bolhas[i2].style.opacity = cl((p * 1.25 - i2 * 0.075) / 0.1).toFixed(2);
+            bolhas[i2].setAttribute("cy", (238 - ((relogio * 16 + i2 * 29) % 85)).toFixed(1));
+          }
+          for (i2 = 0; i2 < jatos.length; i2++) {
+            jatos[i2].style.strokeDashoffset = (1 - cl((p - 0.55 - i2 * 0.07) / 0.25)).toFixed(3);
+          }
+          var apito = cl((p - 0.85) / 0.15);
+          gjatos.style.transform =
+            "translateX(" + (Math.sin(relogio * 5) * 2 * apito).toFixed(2) + "px)";
+          tampa.style.transform =
+            "translateY(" + (-Math.abs(Math.sin(relogio * 9)) * 2.5 * apito).toFixed(2) + "px)";
+          for (i2 = 0; i2 < versos6.length; i2++) {
+            var o = cl((p - (0.1 + i2 * 0.2)) / 0.18);
+            versos6[i2].style.opacity = o.toFixed(2);
+            versos6[i2].style.transform = "translateY(" + ((1 - o) * 0.6).toFixed(2) + "em)";
+          }
+        }
+        function atravessa() {
+          var r = atr.getBoundingClientRect();
+          var vh = innerHeight;
+          if (r.bottom < 0 || r.top > vh) {
+            return;
+          }
+          var u = cl((vh - r.top) / (vh + r.height));
+          atr.style.transform = "translateX(" + (u * amp).toFixed(1) + "px)";
+        }
+
+        function quadro(t) {
+          rodando = false;
+          if (!ok || document.hidden) {
+            return;
+          }
+          var dt = Math.min(40, t - ultimo || 16);
+          ultimo = t;
+          sm += (alvo - sm) * 0.08;
+          relogio += (dt / 1000) * (0.4 + sm * 2.2);
+
+          ctx.clearRect(0, 0, W, H);
+          var q = 0.4 + sm * 0.95;
+          for (var j = 0; j < P.length; j++) {
+            var p = P[j];
+            p.y -= p.vy * (1 + sm * 3.2) * dt * 0.18;
+            p.ph += dt * 0.0006;
+            p.x = p.bx + Math.sin(p.ph * 3 + p.y * 0.004) * 40;
+            p.r += dt * 0.004;
+            var fade = cl((p.y + 80) / (H * 0.35));
+            ctx.fillStyle = "rgba(123,141,147," + (p.a * q * fade).toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, 6.283);
+            ctx.fill();
+            if (p.y < -60) {
+              P[j] = nova(false);
+            }
+          }
+
+          var g = Math.round(20 + 80 * sm);
+          if (g !== gAnt) {
+            gAnt = g;
+            grau.textContent = g + "°";
+          }
+          fio.style.setProperty("--s", sm.toFixed(3));
+          espetaculo();
+          atravessa();
+          kick();
+        }
+        function kick() {
+          if (!rodando && ok && !document.hidden) {
+            rodando = true;
+            requestAnimationFrame(quadro);
+          }
+        }
+
+        tam();
+        addEventListener("resize", function () {
+          tam();
+          medir();
+        });
+        addEventListener("load", medir);
+        addEventListener("scroll", ler, { passive: true });
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) {
+            ultimo = 0;
+            kick();
+          }
+        });
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (e) {
+            ok = e[0].isIntersecting;
+            if (ok) {
+              ultimo = 0;
+              kick();
+            }
+          }).observe(c);
+        }
+        medir();
+      })();
+    </script>
+  </body>
+</html>
+<!--
+Conferência por leitura do próprio código.
+S1 ok (pilha Iowan/Palatino/Georgia, não é system-ui nem Inter). S2 ok (título e uma ação, sem rótulo nem parágrafo). S3 ok (sem cartões). S4 ok (botão retangular, a forma vem da água que sobe). S5 ok (sem degradê, sem brilho radial, sem vidro; o grão é ruído, não degradê). S6 ok (sem rótulo em caixa alta, sem itálico, sem "três passos"). S7 ok (sem faixas de template). S8 ok (nove esqueletos diferentes, o fundo é um só). S9 ok (condensação ao entrar, mais movimento ligado à rolagem: temperatura, vapor, espetáculo, verso que atravessa). S10 ok (chaleira, temperatura e coração não servem a outro poema). S11 ok (só código: SVG desenhado, canvas, CSS). S12 ok (só versos; o botão diz "Ler o poema"). S13 ok (nada inventado). S14 ok (página única justificada no topo). S15 ok (sem lugar, sem marca, sem mascote). S16 ok (conceito próprio). S17 ok (nenhum evento de mouse, o instrumento é a rolagem). S18 ok (título em dois degraus na largura toda, ação embaixo; sem símbolo à direita nem parágrafo). S19 ok (só título e botão). S20 ok (o título se forma do próprio texto; o fundo tem grão e vapor).
+R1 ok. R2 ok (um assunto por vez). R3 ok (sem nome interno no texto). R4 ok (fundo claro, sem marca). R5 ok. R6 ok. R7 R9 R11 R12 não se aplicam, por decisão de marca. R8 ok. R10 ok (prefers-reduced-motion: o JavaScript nem liga, o poema fica inteiro e parado; sem JavaScript o poema fica legível na ordem). R13 ok (o vapor é o clima; o resto reage à rolagem, uma coisa por vez). R14 ok (movimento contínuo com curvas e versos sobrepostos, nada de steps() nem verso por tela com corte seco).
+Regras do arquivo: sem endereços de fora, sem fonte nem biblioteca de fora, sem requisições de rede, SVG sem atributo de espaço de nomes, tudo no próprio arquivo, UTF-8.
+Alvos de toque: botão com 56 a 60 px de altura, link do rodapé com 44 px. Nada rola de lado: overflow-x clip no corpo, colunas com largura em vw e deslocamento do verso limitado a 5 por cento da largura no celular. Pausa: laço de quadros para com a aba escondida e fora da tela.
+
+Não medido: capturas em 1440 e 390 de largura, LCP, CLS, TBT, quadros por segundo e peso do JS, porque o laço não tem navegador.
+-->
